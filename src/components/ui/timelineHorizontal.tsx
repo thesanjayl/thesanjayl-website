@@ -22,7 +22,6 @@ import {
     useRef,
     useState,
 } from "react";
-import { useLocale, useMessages } from "@/components/ui/timeline-utils/i18n";
 import {
     capturePointer,
     releasePointer,
@@ -448,8 +447,10 @@ export function Timeline({
     className,
 }: TimelineProps) {
     const reduce = useReducedMotion() ?? false;
-    const t = useMessages("timeline", timelineMessages, labels);
-    const { locale } = useLocale();
+    const t = (key: keyof TimelineMessages) =>
+        labels?.[key] ?? timelineMessages[key];
+
+    const locale = undefined;
     // Without a locale keep the English "Mar 4 ’24" so server and client match.
     const formatDateLabel = useMemo(() => {
         if (formatDate) return formatDate;
@@ -654,7 +655,7 @@ export function Timeline({
             // Capture only once it is a drag, so a plain press still clicks the
             // card under it; after a drag the click lands on the stage instead.
             d.moved = true;
-            capturePointer(e.currentTarget, e.pointerId);
+            capturePointer(e.currentTarget as HTMLElement, e.pointerId);
         }
         const raw = d.startScroll - dx / step;
         scroll.set(
@@ -675,7 +676,7 @@ export function Timeline({
         if (!draggingRef.current || e.pointerId !== d.id) return;
         draggingRef.current = false;
         if (!d.moved) return;
-        releasePointer(e.currentTarget, e.pointerId);
+        releasePointer(e.currentTarget as HTMLElement, e.pointerId);
         const dt = d.lastT - d.prevT;
         const vpx = dt > 0 ? (d.lastX - d.prevX) / dt : 0; // px per ms
         settle((-vpx * 1000) / step); // events per second
